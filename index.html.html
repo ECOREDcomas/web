@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-RED Comas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f0f9f4;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Login/Register Screen */
+        .auth-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 30px;
+            background: linear-gradient(135deg, #1e7e34 0%, #28a745 100%);
+        }
+
+        .auth-screen.hidden {
+            display: none;
+        }
+
+        .auth-logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .auth-title {
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .auth-subtitle {
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .auth-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1e7e34;
+        }
+
+        .btn-auth {
+            padding: 14px;
+            background: #1e7e34;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-auth:hover {
+            background: #155d27;
+        }
+
+        .btn-auth:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .auth-switch a {
+            color: #1e7e34;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .auth-error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .auth-success {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            max-width: 500px;
+            background: linear-gradient(135deg, #1e7e34 0%, #28a745 100%);
+            padding: 15px 20px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 1px;
+        }
+
+        .header-subtitle {
+            font-size: 11px;
+            color: rgba(255,255,255,0.95);
+            font-weight: normal;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            padding-top: 70px;
+            padding-bottom: 70px;
+            min-height: 100vh;
+            background: #f0f9f4;
+        }
+
+        .screen.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Post/Report */
+        .post {
+            background: white;
+            margin: 0 10px 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            justify-content: space-between;
+        }
+
+        .post-user {
+            display: flex;
+            align-items: center;
+        }
+
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #1e7e34, #28a745);
+            margin-right: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .post-info {
+            flex: 1;
+        }
+
+        .post-username {
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            color: #1e7e34;
+        }
+
+        .post-location {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .severity-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .severity-alta {
+            background: #fee;
+            color: #c00;
+        }
+
+        .severity-media {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .severity-baja {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .post-image {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .post-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .waste-type-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 1;
+        }
+
+        .post-content {
+            padding: 15px;
+        }
+
+        .post-actions {
+            padding: 10px 15px;
+            display: flex;
+            gap: 15px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:active {
+            transform: scale(0.9);
+        }
+
+        .action-count {
+            font-size: 14px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .post-status {
+            padding: 10px 15px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .status-resolved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-progress {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .post-description {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .post-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Create Report */
+        .create-post {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border 0.2s;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #1e7e34;
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .image-preview {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .image-preview-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .image-preview-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        #photoInput {
+            display: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: #1e7e34;
+            color: white;
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Profile */
+        .profile-header {
+            padding: 20px;
+            background: white;
+            margin: 0 10px 15px;
+            border-radius: 12px;
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #1e7e34, #28a745);
+            margin-right: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            font-size: 18px;
+            color: #1e7e34;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .profile-bio {
+            margin-bottom: 15px;
+        }
+
+        .profile-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .profile-description {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .impact-score {
+            background: linear-gradient(135deg, #1e7e34, #28a745);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .impact-score-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .impact-score-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            padding: 8px 0;
+            z-index: 100;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            transition: transform 0.2s;
+            opacity: 0.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.9);
+        }
+
+        .nav-btn.active {
+            opacity: 1;
+            color: #1e7e34;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            flex: 1;
+            min-width: calc(33% - 10px);
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-label {
+            display: block;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .radio-option input[type="radio"]:checked + .radio-label {
+            border-color: #1e7e34;
+            background: #e8f5e9;
+            color: #1e7e34;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Screen -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-logo">🌐</div>
+        <div class="auth-title">ECO-RED</div>
+        <div class="auth-subtitle">Comas Limpio y Verde</div>
+        
+        <div class="auth-box">
+            <div id="authError" class="auth-error"></div>
+            <div id="authSuccess" class="auth-success"></div>
+            
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form">
+                <input type="email" id="loginEmail" class="form-input" placeholder="Correo electrónico" required>
+                <input type="password" id="loginPassword" class="form-input" placeholder="Contraseña" required>
+                <button class="btn-auth" onclick="login()">Iniciar Sesión</button>
+                <div class="auth-switch">
+                    ¿No tienes cuenta? <a onclick="showRegister()">Regístrate aquí</a>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="auth-form" style="display: none;">
+                <input type="text" id="registerName" class="form-input" placeholder="Nombre completo" required>
+                <input type="text" id="registerZone" class="form-input" placeholder="Zona de Comas (ej: La Pascana)" required>
+                <input type="email" id="registerEmail" class="form-input" placeholder="Correo electrónico" required>
+                <input type="password" id="registerPassword" class="form-input" placeholder="Contraseña (mín. 6 caracteres)" required>
+                <button class="btn-auth" onclick="register()">Crear Cuenta</button>
+                <div class="auth-switch">
+                    ¿Ya tienes cuenta? <a onclick="showLogin()">Inicia sesión aquí</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="mainApp" style="display: none;">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <div class="logo">🌐 ECO-RED</div>
+                <div class="header-subtitle">Comas Limpio y Verde</div>
+            </div>
+            <button class="logout-btn" onclick="logout()">Salir</button>
+        </div>
+
+        <!-- Feed Screen -->
+        <div class="screen active" id="feedScreen">
+            <div id="feedPosts"></div>
+        </div>
+
+        <!-- Create Report Screen -->
+        <div class="screen" id="createScreen">
+            <div class="create-post">
+                <h2 class="section-title">📸 Nuevo Reporte</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Foto del lugar</label>
+                    <div class="image-preview" id="imagePreviewDiv">
+                        <div class="image-preview-content">
+                            <div class="image-preview-icon">📷</div>
+                            <div>Toca para agregar foto</div>
+                        </div>
+                    </div>
+                    <input type="file" id="photoInput" accept="image/*" style="display:none;">
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button type="button" class="btn" style="flex: 1; background: #28a745; color: white;" onclick="document.getElementById('photoInput').click()">
+                            📁 Galería
+                        </button>
+                        <button type="button" class="btn" style="flex: 1; background: #1e7e34; color: white;" onclick="openCamera()">
+                            📸 Cámara
+                        </button>
+                    </div>
+                    <div class="help-text">Fotografía clara del área afectada</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tipo de residuo</label>
+                    <select class="form-select" id="wasteType">
+                        <option value="">Seleccionar...</option>
+                        <option value="plasticos">🥤 Plásticos</option>
+                        <option value="organicos">🍃 Residuos orgánicos</option>
+                        <option value="construccion">🧱 Escombros/Construcción</option>
+                        <option value="electronicos">📱 Electrónicos</option>
+                        <option value="vidrio">🍾 Vidrio</option>
+                        <option value="general">🗑️ Basura general</option>
+                        <option value="peligrosos">⚠️ Residuos peligrosos</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Gravedad de la situación</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="severity" id="sev-baja" value="baja" checked>
+                            <label for="sev-baja" class="radio-label">Baja</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="severity" id="sev-media" value="media">
+                            <label for="sev-media" class="radio-label">Media</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="severity" id="sev-alta" value="alta">
+                            <label for="sev-alta" class="radio-label">Alta</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Ubicación en Comas</label>
+                    <input type="text" class="form-input" id="location" placeholder="Ej: Av. Túpac Amaru cdra 45">
+                    <div class="help-text">Escribe la dirección del lugar</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Descripción del problema</label>
+                    <textarea class="form-input" id="postCaption" placeholder="Describe qué encontraste, cuánto tiempo lleva ahí, etc..."></textarea>
+                </div>
+
+                <button class="btn btn-primary" id="publishBtn" onclick="publishReport()">📢 Publicar Reporte</button>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div class="screen" id="profileScreen">
+            <div class="profile-header">
+                <div class="profile-info">
+                    <div class="profile-avatar">🌿</div>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <div class="stat-value" id="postsCount">0</div>
+                            <div class="stat-label">Reportes</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="resolvedCount">0</div>
+                            <div class="stat-label">Resueltos</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="followersCount">0</div>
+                            <div class="stat-label">Seguidores</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="impact-score">
+                    <div class="impact-score-value">⭐ <span id="userPoints">0</span></div>
+                    <div class="impact-score-label">Puntos de Impacto Ambiental</div>
+                </div>
+                <div class="profile-bio">
+                    <div class="profile-name" id="profileName">Usuario</div>
+                    <div class="profile-description" id="profileBio">🌍 Vecino comprometido con un Comas más limpio</div>
+                    <div class="profile-description">📍 Zona: <span id="profileZone">Comas</span></div>
+                </div>
+            </div>
+            <div id="userReports"></div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <button class="nav-btn active" onclick="showScreen('feedScreen', this)">
+                🏠
+                <span class="nav-label">Inicio</span>
+            </button>
+            <button class="nav-btn" onclick="showScreen('createScreen', this)">
+                📸
+                <span class="nav-label">Reportar</span>
+            </button>
+            <button class="nav-btn" onclick="showScreen('profileScreen', this)">
+                👤
+                <span class="nav-label">Perfil</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK v8 -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-app.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-auth.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-firestore.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-storage.js"></script>
+
+    <script>
+        // Esperar a que todo se cargue
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dar tiempo para que Firebase se cargue
+            setTimeout(initializeFirebase, 1000);
+        });
+
+        // Variables globales
+        let app, auth, db, storage;
+        let currentUser = null;
+        let selectedPhoto = null;
+
+        function initializeFirebase() {
+            // Firebase Configuration
+            const firebaseConfig = {
+                apiKey: "AIzaSyAUhWRpsNLxQLOfxP_rW3GtyAufiujhgHU",
+                authDomain: "basedeeco.firebaseapp.com",
+                projectId: "basedeeco",
+                storageBucket: "basedeeco.firebasestorage.app",
+                messagingSenderId: "378282591965",
+                appId: "1:378282591965:web:dc44ce0e4d097f5f12fd34"
+            };
+
+            try {
+                // Verificar que Firebase está disponible
+                if (typeof firebase === 'undefined') {
+                    console.log('⏳ Firebase aún no está cargado, reintentando...');
+                    setTimeout(initializeFirebase, 500);
+                    return;
+                }
+                
+                // Initialize Firebase
+                app = firebase.initializeApp(firebaseConfig);
+                auth = firebase.auth();
+                db = firebase.firestore();
+                storage = firebase.storage();
+                
+                console.log('✅ Firebase inicializado correctamente');
+                console.log('📱 App lista para usar');
+                
+                // Auth State Observer
+                auth.onAuthStateChanged((user) => {
+                    if (user) {
+                        currentUser = user;
+                        showMainApp();
+                        loadUserProfile();
+                        loadFeed();
+                    } else {
+                        showAuthScreen();
+                    }
+                });
+                
+            } catch (error) {
+                console.error('❌ Error inicializando Firebase:', error);
+                alert('Error al inicializar Firebase. Detalles en la consola.');
+            }
+        }
+
+        // Auth Functions
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'flex';
+            document.getElementById('registerForm').style.display = 'none';
+            clearAuthMessages();
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'flex';
+            clearAuthMessages();
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showAuthError('Por favor completa todos los campos');
+                return;
+            }
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                showAuthSuccess('¡Bienvenido de vuelta!');
+            } catch (error) {
+                showAuthError(getErrorMessage(error.code));
+            }
+        }
+
+        async function register() {
+            const name = document.getElementById('registerName').value;
+            const zone = document.getElementById('registerZone').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            if (!name || !zone || !email || !password) {
+                showAuthError('Por favor completa todos los campos');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAuthError('La contraseña debe tener al menos 6 caracteres');
+                return;
+            }
+
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+
+                await user.updateProfile({ displayName: name });
+
+                await db.collection('users').doc(user.uid).set({
+                    name: name,
+                    zone: zone,
+                    email: email,
+                    points: 0,
+                    reportsCount: 0,
+                    resolvedCount: 0,
+                    followers: 0,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                showAuthSuccess('¡Cuenta creada exitosamente!');
+            } catch (error) {
+                showAuthError(getErrorMessage(error.code));
+            }
+        }
+
+        function logout() {
+            auth.signOut();
+        }
+
+        function showAuthScreen() {
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('mainApp').style.display = 'none';
+        }
+
+        function showMainApp() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainApp').style.display = 'block';
+        }
+
+        function showAuthError(message) {
+            const errorDiv = document.getElementById('authError');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => errorDiv.style.display = 'none', 5000);
+        }
+
+        function showAuthSuccess(message) {
+            const successDiv = document.getElementById('authSuccess');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => successDiv.style.display = 'none', 3000);
+        }
+
+        function clearAuthMessages() {
+            document.getElementById('authError').style.display = 'none';
+            document.getElementById('authSuccess').style.display = 'none';
+        }
+
+        function getErrorMessage(errorCode) {
+            const errors = {
+                'auth/email-already-in-use': 'Este correo ya está registrado',
+                'auth/invalid-email': 'Correo electrónico inválido',
+                'auth/user-not-found': 'Usuario no encontrado',
+                'auth/wrong-password': 'Contraseña incorrecta',
+                'auth/weak-password': 'La contraseña es muy débil',
+                'auth/network-request-failed': 'Error de conexión. Verifica tu internet'
+            };
+            return errors[errorCode] || 'Error desconocido. Intenta de nuevo';
+        }
+
+        async function loadUserProfile() {
+            try {
+                const userDoc = await db.collection('users').doc(currentUser.uid).get();
+                if (userDoc.exists) {
+                    const userData = userDoc.data();
+                    document.getElementById('profileName').textContent = userData.name;
+                    document.getElementById('profileZone').textContent = userData.zone;
+                    document.getElementById('postsCount').textContent = userData.reportsCount || 0;
+                    document.getElementById('resolvedCount').textContent = userData.resolvedCount || 0;
+                    document.getElementById('followersCount').textContent = userData.followers || 0;
+                    document.getElementById('userPoints').textContent = userData.points || 0;
+                }
+                loadUserReports();
+            } catch (error) {
+                console.error('Error cargando perfil:', error);
+            }
+        }
+
+        async function loadUserReports() {
+            try {
+                const reportsSnapshot = await db.collection('reports')
+                    .where('userId', '==', currentUser.uid)
+                    .orderBy('createdAt', 'desc')
+                    .get();
+
+                const container = document.getElementById('userReports');
+                if (reportsSnapshot.empty) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <div>Aún no has publicado reportes</div>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = '';
+                    reportsSnapshot.forEach(doc => {
+                        const report = doc.data();
+                        container.innerHTML += createPostHTML(doc.id, report);
+                    });
+                }
+            } catch (error) {
+                console.error('Error cargando reportes del usuario:', error);
+            }
+        }
+
+        document.getElementById('photoInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                selectedPhoto = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const preview = document.getElementById('imagePreviewDiv');
+                    preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function openCamera() {
+            const input = document.getElementById('photoInput');
+            // Crear un nuevo input temporal con capture para forzar la cámara
+            const cameraInput = document.createElement('input');
+            cameraInput.type = 'file';
+            cameraInput.accept = 'image/*';
+            cameraInput.capture = 'environment';
+            
+            cameraInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    selectedPhoto = file;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const preview = document.getElementById('imagePreviewDiv');
+                        preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            
+            cameraInput.click();
+        }
+
+        async function publishReport() {
+            const caption = document.getElementById('postCaption').value;
+            const location = document.getElementById('location').value;
+            const wasteType = document.getElementById('wasteType');
+            const wasteTypeValue = wasteType.value;
+            const wasteTypeText = wasteType.options[wasteType.selectedIndex].text;
+            const severity = document.querySelector('input[name="severity"]:checked').value;
+
+            if (!selectedPhoto) {
+                alert('⚠️ Por favor selecciona una foto');
+                return;
+            }
+
+            if (!caption.trim() || !location.trim() || !wasteTypeValue) {
+                alert('⚠️ Por favor completa todos los campos obligatorios:\n- Tipo de residuo\n- Ubicación\n- Descripción');
+                return;
+            }
+
+            const publishBtn = document.getElementById('publishBtn');
+            publishBtn.disabled = true;
+            publishBtn.innerHTML = '<span class="loading"></span> Publicando...';
+
+            try {
+                const photoRef = storage.ref().child(`reports/${currentUser.uid}/${Date.now()}_${selectedPhoto.name}`);
+                const uploadTask = await photoRef.put(selectedPhoto);
+                const photoURL = await uploadTask.ref.getDownloadURL();
+
+                const userDoc = await db.collection('users').doc(currentUser.uid).get();
+                const userData = userDoc.data();
+
+                const reportData = {
+                    userId: currentUser.uid,
+                    username: userData.name,
+                    userZone: userData.zone,
+                    location: location,
+                    wasteType: wasteTypeText,
+                    wasteTypeValue: wasteTypeValue,
+                    severity: severity,
+                    description: caption,
+                    photoURL: photoURL,
+                    status: 'pending',
+                    likes: 0,
+                    likedBy: [],
+                    commentsCount: 0,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('reports').add(reportData);
+
+                await db.collection('users').doc(currentUser.uid).update({
+                    reportsCount: firebase.firestore.FieldValue.increment(1),
+                    points: firebase.firestore.FieldValue.increment(50)
+                });
+
+                document.getElementById('postCaption').value = '';
+                document.getElementById('location').value = '';
+                document.getElementById('wasteType').value = '';
+                document.querySelector('input[name="severity"][value="baja"]').checked = true;
+                selectedPhoto = null;
+                document.getElementById('imagePreviewDiv').innerHTML = `
+                    <div class="image-preview-content">
+                        <div class="image-preview-icon">📷</div>
+                        <div>Toca para agregar foto</div>
+                    </div>
+                `;
+
+                alert('✅ ¡Reporte publicado exitosamente!\n\n+50 puntos de impacto ambiental\n\nGracias por ayudar a mantener Comas limpio.');
+
+                loadUserProfile();
+                loadFeed();
+                showScreen('feedScreen');
+                const firstNavBtn = document.querySelector('.nav-btn');
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                firstNavBtn.classList.add('active');
+
+            } catch (error) {
+                console.error('Error publicando reporte:', error);
+                alert('❌ Error al publicar. Por favor intenta de nuevo.');
+            } finally {
+                publishBtn.disabled = false;
+                publishBtn.innerHTML = '📢 Publicar Reporte';
+            }
+        }
+
+        async function loadFeed() {
+            try {
+                const feedContainer = document.getElementById('feedPosts');
+                feedContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;">Cargando reportes...</div>';
+
+                const reportsSnapshot = await db.collection('reports')
+                    .orderBy('createdAt', 'desc')
+                    .limit(20)
+                    .get();
+
+                if (reportsSnapshot.empty) {
+                    feedContainer.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🌱</div>
+                            <div>Sé el primero en reportar</div>
+                            <div style="font-size: 13px; margin-top: 10px;">Ayuda a mantener Comas limpio</div>
+                        </div>
+                    `;
+                } else {
+                    feedContainer.innerHTML = '';
+                    reportsSnapshot.forEach(doc => {
+                        const report = doc.data();
+                        feedContainer.innerHTML += createPostHTML(doc.id, report);
+                    });
+                }
+            } catch (error) {
+                console.error('Error cargando feed:', error);
+                document.getElementById('feedPosts').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <div>Error cargando reportes</div>
+                        <div style="font-size: 13px; margin-top: 10px;">Verifica tu conexión</div>
+                    </div>
+                `;
+            }
+        }
+
+        function createPostHTML(id, report) {
+            const statusClass = report.status === 'resolved' ? 'status-resolved' : 
+                              report.status === 'progress' ? 'status-progress' : '';
+            const statusIcon = report.status === 'resolved' ? '✅' : 
+                             report.status === 'progress' ? '🔄' : '⏳';
+            const statusText = report.status === 'resolved' ? 'Reporte resuelto' : 
+                             report.status === 'progress' ? 'En progreso' : 'Pendiente';
+
+            const isLiked = report.likedBy && report.likedBy.includes(currentUser.uid);
+            const timeAgo = report.createdAt ? getTimeAgo(report.createdAt.toDate()) : 'Hace unos momentos';
+
+            return `
+                <div class="post">
+                    <div class="post-header">
+                        <div class="post-user">
+                            <div class="post-avatar">
+                                ${report.username ? report.username[0].toUpperCase() : '?'}
+                            </div>
+                            <div class="post-info">
+                                <div class="post-username">${report.username || 'Usuario'}</div>
+                                <div class="post-location">📍 ${report.location}</div>
+                            </div>
+                        </div>
+                        <span class="severity-badge severity-${report.severity}">
+                            ${report.severity.charAt(0).toUpperCase() + report.severity.slice(1)}
+                        </span>
+                    </div>
+                    <div class="post-image">
+                        ${report.photoURL ? `<img src="${report.photoURL}" alt="Reporte">` : '🗑️'}
+                        <div class="waste-type-tag">${report.wasteType}</div>
+                    </div>
+                    <div class="post-content">
+                        <div class="post-description">${report.description}</div>
+                        <div class="post-meta">
+                            <span>⏰ ${timeAgo}</span>
+                        </div>
+                    </div>
+                    ${statusClass ? `<div class="post-status ${statusClass}">${statusIcon} ${statusText}</div>` : ''}
+                    <div class="post-actions">
+                        <button class="action-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${id}', ${isLiked})">
+                            ${isLiked ? '❤️' : '🤍'}
+                            <span class="action-count">${report.likes || 0}</span>
+                        </button>
+                        <button class="action-btn">
+                            💬
+                            <span class="action-count">${report.commentsCount || 0}</span>
+                        </button>
+                        <button class="action-btn" title="Ayudar">
+                            🙋
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function toggleLike(reportId, isLiked) {
+            try {
+                const reportRef = db.collection('reports').doc(reportId);
+                
+                if (isLiked) {
+                    await reportRef.update({
+                        likes: firebase.firestore.FieldValue.increment(-1),
+                        likedBy: firebase.firestore.FieldValue.arrayRemove(currentUser.uid)
+                    });
+                } else {
+                    await reportRef.update({
+                        likes: firebase.firestore.FieldValue.increment(1),
+                        likedBy: firebase.firestore.FieldValue.arrayUnion(currentUser.uid)
+                    });
+                }
+
+                loadFeed();
+            } catch (error) {
+                console.error('Error toggling like:', error);
+            }
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " años";
+            
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " meses";
+            
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " días";
+            
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " horas";
+            
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " minutos";
+            
+            return "Hace unos segundos";
+        }
+
+        function showScreen(screenId, btn) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+
+            if (screenId === 'feedScreen') {
+                loadFeed();
+            } else if (screenId === 'profileScreen') {
+                loadUserProfile();
+            }
+        }
+    </script>
+</body>
+</html>
